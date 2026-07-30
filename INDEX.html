@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root { --bg: #100E09; --bgc: 16,14,9; --surface: #1A1710; --surface2: #232016; --fg: #F5EFE2; --fgc: 245,239,226; --accent2: #F0A268; --good: #7FC79B; --bad: #F0917C; --scanInput: rgba(35,32,22,0.9); --chipBg: rgba(35,32,22,0.85); --photo: 0.5; }
+  :root[data-theme="light"] { --bg: #F6F2E9; --bgc: 246,242,233; --surface: #FFFFFF; --surface2: #EFE9DC; --fg: #1B1810; --fgc: 27,24,16; --accent2: #A8460D; --good: #1D6B43; --bad: #9E2E1B; --scanInput: rgba(255,255,255,0.96); --chipBg: rgba(255,255,255,0.9); --photo: 0.6; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); -webkit-font-smoothing: antialiased; }
+  * { box-sizing: border-box; }
+  a { color: #E2621B; text-decoration: none; }
+  a:hover { color: #F08A3C; }
+  input, button, textarea { font-family: inherit; }
+  input:focus, textarea:focus { outline: 2px solid #E2621B; outline-offset: 2px; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: rgba(var(--fgc),0.18); border-radius: 8px; }
+  @keyframes mpPop { 0% { transform: scale(0.94); opacity: 0 } 100% { transform: scale(1); opacity: 1 } }
+  @keyframes mpScan { 0% { top: 8% } 100% { top: 90% } }
+  @keyframes mpAppear { from { opacity: 0 } to { opacity: 1 } }
+  @keyframes mpKen { 0% { transform: scale(1.02) translateX(-1%); } 100% { transform: scale(1.18) translateX(2%); } }
+  @keyframes mpRise { 0% { opacity: 0; transform: translateY(0.45em) scale(0.92); filter: blur(6px) } 100% { opacity: 1; transform: none; filter: none } }
+  @keyframes mpFade { 0% { opacity: 0; transform: translateY(10px) } 100% { opacity: 1; transform: none } }
+  @keyframes mpUp { 0% { opacity: 0; transform: translateY(14px) } 100% { opacity: 1; transform: none } }
+  @keyframes mpWipe { 0% { opacity: 1; transform: scale(1) } 100% { opacity: 0; transform: scale(1.06) } }
+  @keyframes mpSlideUp { 0% { opacity: 0; transform: translateY(60%) } 100% { opacity: 1; transform: none } }
+  @keyframes mpSteam { 0% { opacity: 0; transform: translateY(6px) scaleX(0.8) } 40% { opacity: 0.5 } 100% { opacity: 0; transform: translateY(-26px) scaleX(1.5) } }
+  @keyframes mpStamp { 0% { transform: scale(1.5); opacity: 0 } 55% { transform: scale(0.94) } 100% { transform: scale(1); opacity: 1 } }
+  @keyframes mpDrift { 0% { transform: translate3d(0,0,0) rotate(var(--rot)) } 50% { transform: translate3d(0,-26px,0) rotate(var(--rot)) } 100% { transform: translate3d(0,0,0) rotate(var(--rot)) } }
+  @keyframes mpPulse { 0%, 100% { opacity: 0.35; transform: scale(1) } 50% { opacity: 0.9; transform: scale(1.06) } }
+</style>
+</helmet>
+
+<div style="width: 100%; min-height: 100vh; background: var(--bg); font-family: 'Instrument Sans', system-ui, sans-serif; color: var(--fg); display: flex; flex-direction: column;">
+
+  <sc-if value="{{ splash }}" hint-placeholder-val="{{ true }}">
+    <div onClick="{{ skipSplash }}" style="{{ splashStyle }}">
+      <div style="position: absolute; inset: 0; background-image: url('buffet.png'); background-size: cover; background-position: center 35%; opacity: 0.62; animation: mpKen 5s ease-out both;"></div>
+      <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,7,5,0.82) 0%, rgba(8,7,5,0.55) 45%, rgba(8,7,5,0.92) 100%);"></div>
+      <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 34%; background-image: url('pots.png'); background-size: cover; background-position: center 40%; opacity: 0.5; animation: mpSlideUp 1.4s cubic-bezier(0.2,0.8,0.2,1) both; mask-image: linear-gradient(0deg, #000 30%, transparent 100%); -webkit-mask-image: linear-gradient(0deg, #000 30%, transparent 100%);"></div>
+
+      <div style="position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 30px; text-align: center;">
+        <div style="position: relative; width: 54px; height: 54px; border-radius: 16px; background: #E2621B; display: flex; align-items: center; justify-content: center; animation: mpFade 0.6s ease-out both;">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#17140D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3.4 8.2h17.2" />
+            <path d="M4.8 8.2h14.4l-1 6.1a4.2 4.2 0 0 1-4.1 3.5h-4.2a4.2 4.2 0 0 1-4.1-3.5z" />
+            <path d="M7.6 17.8 6.4 21" />
+            <path d="M16.4 17.8 17.6 21" />
+          </svg>
+          <span style="position: absolute; top: -14px; left: 16px; width: 8px; height: 20px; border-radius: 8px; background: rgba(251,247,238,0.7); animation: mpSteam 2.2s ease-out 0.4s infinite;"></span>
+          <span style="position: absolute; top: -14px; left: 30px; width: 8px; height: 20px; border-radius: 8px; background: rgba(251,247,238,0.7); animation: mpSteam 2.4s ease-out 1s infinite;"></span>
+        </div>
+
+        <div style="display: flex; justify-content: center;">
+          <sc-for list="{{ splashLetters }}" as="l" hint-placeholder-count="9">
+            <span style="{{ l.style }}">{{ l.ch }}</span>
+          </sc-for>
+        </div>
+
+        <div style="font-family: Archivo, sans-serif; font-weight: 700; font-size: clamp(17px, 3.4vw, 26px); line-height: 1.25; color: #F0A268; letter-spacing: 0.02em; white-space: nowrap; animation: mpFade 0.8s ease-out 1.15s both;">&ldquo;dish for yourself&rdquo;</div>
+        <div style="font-size: clamp(13px, 2.6vw, 16px); color: rgba(251,247,238,0.62); max-width: 420px; line-height: 1.6; animation: mpFade 0.8s ease-out 1.5s both;">Come with your ID. Scan. Eat. The book keeps itself.</div>
+        <div style="margin-top: 14px; font-size: 13px; letter-spacing: 0.14em; white-space: nowrap; text-transform: uppercase; color: rgba(251,247,238,0.45); font-weight: 600; animation: mpFade 1s ease-out 2.2s both;">Tap to start</div>
+      </div>
+    </div>
+  </sc-if>
+
+  <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 13px 16px; background: var(--surface); border-bottom: 1px solid rgba(var(--fgc),0.1); position: sticky; top: 0; z-index: 40; animation: mpFade 0.5s ease-out both;">
+    <div style="display: flex; align-items: center; gap: 9px;">
+      <div style="width: 30px; height: 30px; border-radius: 9px; background: #E2621B; display: flex; align-items: center; justify-content: center;">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#17140D" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3.6v1.9" />
+          <path d="M9.4 2.6c.6.9.6 1.6 0 2.9" />
+          <path d="M14.6 2.6c.6.9.6 1.6 0 2.9" />
+          <path d="M3.4 8.2h17.2" />
+          <path d="M4.8 8.2h14.4l-1 6.1a4.2 4.2 0 0 1-4.1 3.5h-4.2a4.2 4.2 0 0 1-4.1-3.5z" />
+          <path d="M7.6 17.8 6.4 21" />
+          <path d="M16.4 17.8 17.6 21" />
+        </svg>
+      </div>
+      <div style="font-family: Archivo, sans-serif; font-weight: 800; font-size: 21px; letter-spacing: -0.02em;">MealPass</div>
+      <div style="font-size: 12px; color: rgba(var(--fgc),0.42); letter-spacing: 0.06em; text-transform: uppercase; margin-left: 4px;">Itsholele</div>
+    </div>
+    <div style="display: flex; gap: 4px; background: var(--bg); padding: 4px; border-radius: 12px; margin-left: 10px;">
+      <button onClick="{{ goCounter }}" style="{{ counterTabStyle }}">Counter</button>
+      <button onClick="{{ goDash }}" style="{{ dashTabStyle }}">Dashboard</button>
+    </div>
+    <div style="flex: 1;"></div>
+    <sc-if value="{{ offline }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; align-items: center; gap: 8px; background: rgba(226,98,27,0.14); border: 1px solid rgba(226,98,27,0.4); color: var(--accent2); padding: 7px 13px; border-radius: 999px; font-size: 13px; font-weight: 600;">
+        <span style="width: 8px; height: 8px; border-radius: 50%; background: #E2621B; display: inline-block;"></span>
+        Offline &middot; {{ pendingCount }} to sync
+      </div>
+    </sc-if>
+    <sc-if value="{{ onlineNow }}">
+      <div style="display: flex; align-items: center; gap: 8px; background: rgba(46,125,79,0.16); border: 1px solid rgba(46,125,79,0.45); color: var(--good); padding: 7px 13px; border-radius: 999px; font-size: 13px; font-weight: 600;">
+        <span style="width: 8px; height: 8px; border-radius: 50%; background: #46B36F; display: inline-block;"></span>
+        Synced
+      </div>
+    </sc-if>
+    <button onClick="{{ replayIntro }}" style="background: none; border: 1px solid rgba(var(--fgc),0.18); color: rgba(var(--fgc),0.55); font-size: 12px; font-weight: 600; padding: 8px 12px; border-radius: 999px; cursor: pointer; transition: color 0.18s ease, border-color 0.18s ease;" style-hover="color: var(--fg); border-color: #E2621B;">Intro</button>
+    <button onClick="{{ toggleTheme }}" style="background: none; border: 1px solid rgba(var(--fgc),0.18); color: rgba(var(--fgc),0.55); font-size: 12px; font-weight: 600; padding: 8px 12px; border-radius: 999px; cursor: pointer;">{{ themeLabel }}</button>
+    <button onClick="{{ toggleOffline }}" style="background: none; border: 1px solid rgba(var(--fgc),0.18); color: rgba(var(--fgc),0.5); font-size: 12px; padding: 8px 12px; border-radius: 999px; cursor: pointer;">Toggle</button>
+  </div>
+
+  <sc-if value="{{ isCounter }}" hint-placeholder-val="{{ true }}">
+    <div style="flex: 1; display: flex; flex-direction: column;">
+      <div style="display: flex; gap: 10px; padding: 16px 22px 0;">
+        <button onClick="{{ tabScan }}" style="{{ scanTabStyle }}">Scan to eat</button>
+        <button onClick="{{ tabReg }}" style="{{ regTabStyle }}">Quick Register</button>
+        <button onClick="{{ tabMenu }}" style="{{ menuTabStyle }}">Menu</button>
+      </div>
+
+      <sc-if value="{{ onScan }}" hint-placeholder-val="{{ true }}">
+        <div style="flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 22px 90px; overflow: hidden;">
+          <div style="position: absolute; inset: 0; background-image: url('pots.png'); background-size: cover; background-position: center; opacity: var(--photo);"></div>
+          <div style="position: absolute; inset: 0; background: radial-gradient(circle at 50% 42%, rgba(226,98,27,0.1), rgba(var(--bgc),0.55) 45%, rgba(var(--bgc),0.86) 78%);"></div>
+
+          <sc-if value="{{ greetingsOn }}" hint-placeholder-val="{{ true }}">
+            <div style="position: absolute; inset: 0; overflow: hidden; pointer-events: none;">
+              <sc-for list="{{ greetings }}" as="g" hint-placeholder-count="8">
+                <div style="{{ g.style }}">{{ g.word }}</div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <button onClick="{{ toggleGreetings }}" style="position: absolute; right: 22px; top: 16px; background: var(--chipBg); border: 1px solid rgba(var(--fgc),0.16); color: rgba(var(--fgc),0.6); font-size: 12px; font-weight: 600; padding: 8px 13px; border-radius: 999px; cursor: pointer;" style-hover="color: var(--fg); border-color: #E2621B;">{{ greetingsLabel }}</button>
+
+          <div style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 22px; width: 100%; max-width: 720px; animation: mpFade 0.6s ease-out both;">
+            <div style="display: flex; align-items: center; gap: 11px; color: var(--accent2); font-size: 14px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;">
+              <span style="width: 11px; height: 11px; border-radius: 50%; background: #E2621B; display: inline-block; animation: mpPulse 1.6s ease-in-out infinite;"></span>
+              Camera listening
+            </div>
+            <div style="font-family: Archivo, sans-serif; font-weight: 900; font-size: clamp(56px, 15vw, 128px); line-height: 0.85; animation: mpRise 0.7s cubic-bezier(0.2,0.9,0.2,1) both; letter-spacing: -0.05em; text-align: center; color: var(--fg);">DUMELA</div>
+            <div style="font-family: Archivo, sans-serif; font-weight: 800; font-size: clamp(19px, 4.5vw, 34px); line-height: 1; letter-spacing: -0.02em; text-align: center; color: var(--accent2); margin-top: -8px;">Ready to scan</div>
+
+            <input value="{{ manualId }}" onChange="{{ setManual }}" onKeyDown="{{ onManualKey }}" placeholder="Scan or type a student ID" style="width: 100%; background: var(--scanInput); border: 2px solid rgba(var(--fgc),0.22); border-radius: 18px; padding: 26px 28px; font-family: 'JetBrains Mono', monospace; font-size: clamp(16px, 4vw, 24px); color: var(--fg); text-align: center; letter-spacing: 0.04em;" />
+            <div style="color: rgba(var(--fgc),0.45); font-size: 15px;">Hold the ID card to the camera &mdash; or type it and press enter</div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 9px; justify-content: center; max-width: 640px;">
+              <sc-for list="{{ demoCards }}" as="c" hint-placeholder-count="6">
+                <button onClick="{{ c.onTap }}" style="background: var(--chipBg); border: 1px solid rgba(var(--fgc),0.14); color: rgba(var(--fgc),0.8); padding: 9px 14px; border-radius: 9px; cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 13px; transition: transform 0.15s ease, border-color 0.18s ease, color 0.18s ease;" style-hover="border-color: #E2621B; color: var(--fg); transform: translateY(-2px);">{{ c.id }} &middot; {{ c.hint }}</button>
+              </sc-for>
+            </div>
+
+            <sc-if value="{{ hasCamStatus }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; background: var(--chipBg); border: 1px solid rgba(226,98,27,0.4); border-radius: 14px; padding: 14px 18px; max-width: 560px; text-align: center;">
+                <div style="font-size: 15px; color: rgba(var(--fgc),0.75); line-height: 1.45;">{{ camStatus }}</div>
+                <sc-if value="{{ camBlocked }}" hint-placeholder-val="{{ false }}">
+                  <button onClick="{{ openStandalone }}" style="background: #E2621B; border: none; color: #17140D; font-family: Archivo, sans-serif; font-weight: 800; font-size: 15px; padding: 13px 22px; border-radius: 999px; cursor: pointer;">Open in its own tab</button>
+                </sc-if>
+              </div>
+            </sc-if>
+
+            <div style="display: flex; gap: 12px; margin-top: 6px; flex-wrap: wrap; justify-content: center;">
+              <button onClick="{{ tabReg }}" style="background: #E2621B; border: none; color: #17140D; font-family: Archivo, sans-serif; font-weight: 800; font-size: 19px; padding: 19px 40px; border-radius: 14px; cursor: pointer; transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;" style-hover="background: #F08A3C; transform: translateY(-2px); box-shadow: 0 10px 24px rgba(226,98,27,0.3);">Register</button>
+              <button onClick="{{ goDash }}" style="background: rgba(var(--fgc),0.06); border: 2px solid rgba(var(--fgc),0.28); color: var(--fg); font-family: Archivo, sans-serif; font-weight: 700; font-size: 19px; padding: 19px 40px; border-radius: 14px; cursor: pointer; transition: transform 0.15s ease, border-color 0.2s ease;" style-hover="border-color: var(--fg); transform: translateY(-2px);">Search</button>
+              <button onClick="{{ openCamera }}" style="background: rgba(var(--fgc),0.06); border: 2px solid rgba(var(--fgc),0.28); color: var(--fg); font-family: Archivo, sans-serif; font-weight: 700; font-size: 19px; padding: 19px 40px; border-radius: 14px; cursor: pointer; transition: transform 0.15s ease, border-color 0.2s ease;" style-hover="border-color: var(--fg); transform: translateY(-2px);">Camera</button>
+            </div>
+          </div>
+
+          <div style="position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 13px 16px; background: var(--surface); border-top: 1px solid rgba(var(--fgc),0.1); font-size: 14px;">
+            <div><span style="color: rgba(var(--fgc),0.45);">Today:</span> <b style="font-family: Archivo, sans-serif; font-weight: 800;">{{ servedToday }} meals</b></div>
+            <div style="color: rgba(var(--fgc),0.45);">&middot;</div>
+            <div><b style="font-family: Archivo, sans-serif; font-weight: 800;">{{ newToday }}</b> <span style="color: rgba(var(--fgc),0.45);">new</span></div>
+            <div style="color: rgba(var(--fgc),0.45);">&middot;</div>
+            <div><b style="font-family: Archivo, sans-serif; font-weight: 800;">{{ renewToday }}</b> <span style="color: rgba(var(--fgc),0.45);">renewals</span></div>
+            <div style="flex: 1;"></div>
+            <div style="display: flex; gap: 10px; align-items: center; overflow: hidden;">
+              <span style="color: rgba(var(--fgc),0.4);">Last:</span>
+              <sc-for list="{{ recent }}" as="r" hint-placeholder-count="3">
+                <span style="display: flex; align-items: center; gap: 7px; background: var(--surface2); padding: 6px 11px; border-radius: 8px; white-space: nowrap; animation: mpFade 0.35s ease-out both;">
+                  <span style="{{ r.dotStyle }}"></span>
+                  <span style="font-weight: 600;">{{ r.name }}</span>
+                  <span style="color: rgba(var(--fgc),0.4); font-family: 'JetBrains Mono', monospace; font-size: 12px;">{{ r.time }}</span>
+                </span>
+              </sc-for>
+              <sc-if value="{{ noRecent }}">
+                <span style="color: rgba(var(--fgc),0.3);">nothing yet</span>
+              </sc-if>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ onRegister }}">
+        <div style="padding: 18px 16px 30px; display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; align-items: start;">
+          <div style="background: var(--surface); border: 1px solid rgba(var(--fgc),0.1); border-radius: 22px; padding: 22px; animation: mpUp 0.45s ease-out both;">
+            <div style="font-family: Archivo, sans-serif; font-weight: 800; font-size: 22px; letter-spacing: -0.02em;">Photograph the ID card</div>
+            <div style="color: rgba(var(--fgc),0.5); font-size: 14px; margin-top: 4px; margin-bottom: 16px;">Name and ID number fill themselves in.</div>
+            <div style="position: relative; border-radius: 16px; overflow: hidden; aspect-ratio: 1.35; background: var(--bg); background-image: url('buffet.png'); background-size: cover; background-position: center;">
+              <sc-if value="{{ regCamOn }}" hint-placeholder-val="{{ false }}">
+                <video ref="{{ regVideoRef }}" autoPlay="{{ true }}" playsInline="{{ true }}" muted="{{ true }}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;"></video>
+              </sc-if>
+              <div style="position: absolute; inset: 0; background: rgba(10,9,6,0.62);"></div>
+
+              <div style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-3deg); width: 78%; aspect-ratio: 1.58; border-radius: 12px; background: #FBF7EE; box-shadow: 0 16px 34px rgba(0,0,0,0.45); overflow: hidden; display: flex; flex-direction: column; animation: mpAppear 0.5s ease-out 0.1s both;">
+                <div style="height: 22%; background: #1D6B43; display: flex; align-items: center; gap: 6px; padding: 0 8%;">
+                  <span style="width: 11px; height: 11px; border-radius: 3px; background: #E2621B;"></span>
+                  <span style="font-family: Archivo, sans-serif; font-weight: 900; font-size: 9px; letter-spacing: 0.14em; color: #FBF7EE;">STUDENT ID</span>
+                </div>
+                <div style="flex: 1; display: flex; gap: 7%; padding: 6% 8%;">
+                  <div style="width: 27%; border-radius: 5px; background: repeating-linear-gradient(135deg, #D9D2C2 0 5px, #CFC7B5 5px 10px);"></div>
+                  <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12%;">
+                    <div style="height: 10%; width: 34%; border-radius: 2px; background: #C2BAA8;"></div>
+                    <div style="height: 15%; width: 88%; border-radius: 2px; background: #191610;"></div>
+                    <div style="height: 10%; width: 30%; border-radius: 2px; background: #C2BAA8;"></div>
+                    <div style="height: 13%; width: 62%; border-radius: 2px; background: #4A4235;"></div>
+                  </div>
+                </div>
+                <div style="height: 20%; margin: 0 8% 6%; border-radius: 2px; background: repeating-linear-gradient(90deg, #191610 0 2px, transparent 2px 4px, #191610 4px 7px, transparent 7px 9px, #191610 9px 11px, transparent 11px 15px);"></div>
+              </div>
+
+              <div style="position: absolute; left: 6%; right: 6%; top: 16%; bottom: 16%; border: 3px dashed rgba(251,247,238,0.5); border-radius: 14px;"></div>
+              <div style="position: absolute; left: 6%; right: 6%; height: 3px; background: #E2621B; box-shadow: 0 0 16px 3px rgba(226,98,27,0.7); animation: mpScan 2.4s ease-in-out infinite alternate;"></div>
+              <sc-if value="{{ captured }}" hint-placeholder-val="{{ false }}">
+                <div style="position: absolute; inset: 0; background: rgba(29,107,67,0.55); display: flex; align-items: center; justify-content: center; font-family: Archivo, sans-serif; font-weight: 900; font-size: 30px;">CARD READ</div>
+              </sc-if>
+            </div>
+            <button onClick="{{ capture }}" style="margin-top: 16px; width: 100%; background: #E2621B; border: none; color: #17140D; font-family: Archivo, sans-serif; font-weight: 800; font-size: 19px; padding: 18px; border-radius: 14px; cursor: pointer;" style-hover="background: #F08A3C;">{{ captureLabel }}</button>
+            <input type="file" accept="image/*" ref="{{ fileRef }}" onChange="{{ onFile }}" style="display: none;" />
+            <button onClick="{{ pickFile }}" style="margin-top: 10px; width: 100%; background: none; border: 2px solid #E2621B; color: var(--accent2); font-family: Archivo, sans-serif; font-weight: 800; font-size: 17px; padding: 16px; border-radius: 14px; cursor: pointer;" style-hover="background: rgba(226,98,27,0.12);">{{ uploadLabel }}</button>
+            <div style="margin-top: 9px; font-size: 13px; color: rgba(var(--fgc),0.42); line-height: 1.4;">The photo only fills the form — it is read and thrown away, never saved.</div>
+            <sc-if value="{{ hasCamStatus }}" hint-placeholder-val="{{ false }}">
+              <div style="margin-top: 10px; font-size: 14px; color: rgba(var(--fgc),0.6); line-height: 1.4;">{{ camStatus }}</div>
+            </sc-if>
+            <sc-if value="{{ camBlocked }}" hint-placeholder-val="{{ false }}">
+              <button onClick="{{ openStandalone }}" style="margin-top: 10px; width: 100%; background: none; border: 2px solid #E2621B; color: var(--accent2); font-family: Archivo, sans-serif; font-weight: 800; font-size: 16px; padding: 15px; border-radius: 12px; cursor: pointer;">Open in its own tab</button>
+            </sc-if>
+            <sc-if value="{{ regCamOn }}">
+              <button onClick="{{ stopCam }}" style="margin-top: 8px; width: 100%; background: none; border: 1px solid rgba(var(--fgc),0.22); color: rgba(var(--fgc),0.6); font-weight: 700; font-size: 15px; padding: 13px; border-radius: 12px; cursor: pointer;">Turn camera off</button>
+            </sc-if>
+          </div>
+
+          <div style="background: var(--surface); border: 1px solid rgba(var(--fgc),0.1); border-radius: 22px; padding: 22px; display: flex; flex-direction: column; gap: 18px; animation: mpUp 0.45s ease-out 0.05s both;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px;">
+              <label style="display: flex; flex-direction: column; gap: 7px;">
+                <span style="font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(var(--fgc),0.45); font-weight: 600;">Full name</span>
+                <input value="{{ formName }}" onChange="{{ setName }}" placeholder="Capture card or type" style="background: var(--surface2); border: 1px solid rgba(var(--fgc),0.14); border-radius: 12px; padding: 15px; font-size: 18px; color: var(--fg); font-weight: 600;" />
+              </label>
+              <label style="display: flex; flex-direction: column; gap: 7px;">
+                <span style="font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(var(--fgc),0.45); font-weight: 600;">Student ID</span>
+                <input value="{{ formId }}" onChange="{{ setId }}" placeholder="21B0483" style="background: var(--surface2); border: 1px solid rgba(var(--fgc),0.14); border-radius: 12px; padding: 15px; font-family: 'JetBrains Mono', monospace; font-size: 18px; color: var(--fg);" />
+              </label>
+            </div>
+
+            <div>
+              <div style="font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(var(--fgc),0.45); font-weight: 600; margin-bottom: 10px;">Days paid for</div>
+              <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch;">
+                <sc-for list="{{ packages }}" as="p" hint-placeholder-count="4">
+                  <button onClick="{{ p.onPick }}" style="{{ p.style }}">
+                    <span style="font-family: Archivo, sans-serif; font-weight: 900; font-size: 24px; display: block; line-height: 1;">{{ p.days }}</span>
+                    <span style="font-size: 13px; opacity: 0.75;">{{ p.price }}</span>
+                  </button>
+                </sc-for>
+                <sc-if value="{{ customPicked }}" hint-placeholder-val="{{ false }}">
+                  <input value="{{ customDays }}" onChange="{{ setCustom }}" placeholder="days" style="width: 108px; background: var(--surface2); border: 1px solid #E2621B; border-radius: 14px; padding: 15px; font-size: 20px; color: var(--fg); font-family: Archivo, sans-serif; font-weight: 800; text-align: center;" />
+                </sc-if>
+              </div>
+            </div>
+
+            <div style="display: flex; align-items: center; justify-content: space-between; background: var(--surface2); border-radius: 14px; padding: 18px 20px; gap: 16px;">
+              <div>
+                <div style="font-size: 14px; color: rgba(var(--fgc),0.5);">Total to collect</div>
+                <div style="font-family: Archivo, sans-serif; font-weight: 900; font-size: 34px; letter-spacing: -0.02em;">{{ formTotal }}</div>
+              </div>
+              <div style="text-align: right; font-size: 14px; color: rgba(var(--fgc),0.5); max-width: 240px;">{{ formSummary }}</div>
+            </div>
+
+            <button onClick="{{ saveStudent }}" style="background: #1D6B43; border: none; color: var(--fg); font-family: Archivo, sans-serif; font-weight: 800; font-size: 20px; padding: 20px; border-radius: 14px; cursor: pointer;" style-hover="background: #268453;">Save subscription</button>
+            <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+              <div style="background: rgba(29,107,67,0.2); border: 1px solid rgba(46,125,79,0.5); color: var(--good); padding: 14px 16px; border-radius: 12px; font-weight: 600;">{{ toast }}</div>
+            </sc-if>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ onMenu }}">
+        <div style="padding: 18px 22px 30px;">
+          <div style="position: relative; border-radius: 22px; overflow: hidden; background-image: url('buffet.png'); background-size: cover; background-position: center 30%; padding: 34px 30px;">
+            <div style="position: absolute; inset: 0; background: linear-gradient(100deg, rgba(var(--bgc),0.86) 0%, rgba(var(--bgc),0.5) 55%, rgba(var(--bgc),0.06) 100%);"></div>
+            <div style="position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px;">
+              <div>
+                <div style="font-size: 13px; text-transform: uppercase; letter-spacing: 0.16em; color: var(--accent2); font-weight: 700;">What your days include</div>
+                <div style="font-family: Archivo, sans-serif; font-weight: 900; font-size: 44px; letter-spacing: -0.03em; margin-top: 6px;">This week's pot</div>
+              </div>
+              <button onClick="{{ toggleEdit }}" style="background: rgba(var(--fgc),0.14); border: 1px solid rgba(var(--fgc),0.32); color: var(--fg); font-weight: 700; font-size: 15px; padding: 13px 20px; border-radius: 999px; cursor: pointer;">{{ editLabel }}</button>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; margin-top: 16px;">
+            <sc-for list="{{ menuRows }}" as="m" hint-placeholder-count="5">
+              <div style="background: var(--surface); border: 1px solid rgba(var(--fgc),0.1); border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; animation: mpAppear 0.45s ease-out both; transition: transform 0.18s ease;" style-hover="transform: translateY(-3px);">
+                <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent2); font-weight: 700;">{{ m.day }}</div>
+                <sc-if value="{{ m.editing }}" hint-placeholder-val="{{ false }}">
+                  <input value="{{ m.title }}" onChange="{{ m.onTitle }}" style="background: var(--surface2); border: 1px solid rgba(var(--fgc),0.16); border-radius: 10px; padding: 11px; font-size: 18px; color: var(--fg); font-family: Archivo, sans-serif; font-weight: 700;" />
+                </sc-if>
+                <sc-if value="{{ m.reading }}" hint-placeholder-val="{{ true }}">
+                  <div style="font-family: Archivo, sans-serif; font-weight: 700; font-size: 21px; letter-spacing: -0.01em;">{{ m.title }}</div>
+                </sc-if>
+                <sc-if value="{{ m.editing }}">
+                  <input value="{{ m.side }}" onChange="{{ m.onSide }}" style="background: var(--surface2); border: 1px solid rgba(var(--fgc),0.16); border-radius: 10px; padding: 11px; font-size: 15px; color: var(--fg);" />
+                </sc-if>
+                <sc-if value="{{ m.reading }}">
+                  <div style="color: rgba(var(--fgc),0.55); font-size: 15px;">{{ m.side }}</div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isDash }}">
+    <div style="flex: 1; padding: 16px 16px 30px;">
+      <div style="display: flex; gap: 10px; margin-bottom: 18px;">
+        <button onClick="{{ dashStudentsTab }}" style="{{ dsTabStyle }}">Students</button>
+        <button onClick="{{ dashLogTab }}" style="{{ dlTabStyle }}">Meal log</button>
+        <button onClick="{{ dashStatementTab }}" style="{{ dstTabStyle }}">Statement</button>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px;">
+        <sc-for list="{{ stats }}" as="s" hint-placeholder-count="4">
+          <div style="background: var(--surface); border: 1px solid rgba(var(--fgc),0.1); border-radius: 18px; padding: 18px 20px; animation: mpAppear 0.45s ease-out both; transition: transform 0.18s ease, border-color 0.18s ease;" style-hover="transform: translateY(-3px); border-color: rgba(226,98,27,0.5);">
+            <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: rgba(var(--fgc),0.42); font-weight: 700;">{{ s.label }}</div>
+            <div style="font-family: Archivo, sans-serif; font-weight: 900; font-size: 38px; line-height: 1.1; margin-top: 6px;">{{ s.value }}</div>
+            <div style="font-size: 13px; color: rgba(var(--fgc),0.45); margin-top: 2px;">{{ s.sub }}</div>
+          </div>
+        </sc-for>
+      </div>
+
+      <sc-if value="{{ onStudents }}" hint-placeholder-val="{{ true }}">
+        <div style="background: var(--surface); border: 1px solid rgba(var(--fgc),0.1); border-radius: 22px; overflow-x: auto;">
+          <div style="padding: 16px 20px; border-bottom: 1px solid rgba(var(--fgc),0.08); display: flex; gap: 14px; align-items: center;">
+            <input value="{{ query }}" onChange="{{ setQuery }}" placeholder="Search name or ID" style="flex: 1; background: var(--surface2); border: 1px solid rgba(var(--fgc),0.14); border-radius: 12px; padding: 14px 16px; font-size: 16px; color: var(--fg); transition: border-color 0.18s ease;" />
+            <div style="font-size: 14px; color: rgba(var(--fgc),0.45);">{{ resultCount }}</div>
+          </div>
+          <div style="display: grid; grid-template-columns: minmax(150px,1.6fr) minmax(96px,1fr) 74px minmax(104px,1.1fr) 134px; gap: 12px; padding: 12px 20px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(var(--fgc),0.38); font-weight: 700;">
+            <div>Student</div><div>ID</div><div>Days left</div><div>Status</div><div></div>
+          </div>
+          <sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+            <div style="display: grid; grid-template-columns: minmax(150px,1.6fr) minmax(96px,1fr) 74px minmax(104px,1.1fr) 134px; gap: 12px; padding: 15px 20px; align-items: center; border-top: 1px solid rgba(var(--fgc),0.07); transition: background 0.16s ease;" style-hover="background: rgba(var(--fgc),0.04);">
+              <div style="font-weight: 600; font-size: 16px;">{{ r.name }}</div>
+              <div style="color: rgba(var(--fgc),0.55); font-family: 'JetBrains Mono', monospace; font-size: 14px;">{{ r.id }}</div>
+              <div style="font-family: Archivo, sans-serif; font-weight: 800; font-size: 20px;">{{ r.left }}</div>
+              <div><span style="{{ r.pillStyle }}">{{ r.status }}</span></div>
+              <button onClick="{{ r.onTopup }}" style="background: none; border: 1px solid rgba(226,98,27,0.55); color: var(--accent2); font-weight: 700; font-size: 14px; padding: 11px 14px; border-radius: 10px; cursor: pointer;" style-hover="background: rgba(226,98,27,0.14);">Top up days</button>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ onLog }}">
+        <div style="background: var(--surface); border: 1px solid rgba(var(--fgc),0.1); border-radius: 22px; padding: 22px;">
+          <div style="font-family: Archivo, sans-serif; font-weight: 800; font-size: 22px;">Meal log</div>
+          <div style="color: rgba(var(--fgc),0.5); font-size: 14px; margin-top: 3px; margin-bottom: 18px;">Every plate writes itself. One per student per day.</div>
+          <sc-for list="{{ logDays }}" as="d" hint-placeholder-count="3">
+            <div style="margin-bottom: 20px;">
+              <div style="display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px;">
+                <div style="font-family: Archivo, sans-serif; font-weight: 800; font-size: 17px;">{{ d.label }}</div>
+                <div style="height: 1px; flex: 1; background: rgba(var(--fgc),0.12);"></div>
+                <div style="font-size: 14px; color: var(--accent2); font-weight: 700;">{{ d.count }} meals</div>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                <sc-for list="{{ d.entries }}" as="e" hint-placeholder-count="6">
+                  <div style="background: var(--surface2); border-radius: 10px; padding: 9px 13px; font-size: 14px; display: flex; gap: 9px; align-items: center;">
+                    <span style="font-weight: 600;">{{ e.name }}</span>
+                    <span style="color: rgba(var(--fgc),0.4); font-family: 'JetBrains Mono', monospace; font-size: 13px;">{{ e.time }}</span>
+                    <sc-if value="{{ e.flagged }}" hint-placeholder-val="{{ false }}">
+                      <span style="color: var(--accent2); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;">override</span>
+                    </sc-if>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ onStatement }}">
+        <div style="background: #FBF7EE; color: #191610; border-radius: 22px; padding: 34px 36px; max-width: 880px;">
+          <div style="display: flex; align-items: flex-start; justify-content: space-between; border-bottom: 3px solid #191610; padding-bottom: 16px; gap: 20px;">
+            <div>
+              <div style="font-family: Archivo, sans-serif; font-weight: 900; font-size: 32px; letter-spacing: -0.02em;">Daily sales statement</div>
+              <div style="color: rgba(25,22,16,0.6); font-size: 15px; margin-top: 3px;">Itsholele &middot; {{ todayLabel }}</div>
+            </div>
+            <button onClick="{{ printIt }}" style="background: #191610; border: none; color: #FBF7EE; font-family: Archivo, sans-serif; font-weight: 800; font-size: 15px; padding: 14px 20px; border-radius: 10px; cursor: pointer; white-space: nowrap;">Download PDF</button>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr auto; margin-top: 20px;">
+            <sc-for list="{{ statementRows }}" as="s" hint-placeholder-count="5">
+              <div style="display: contents;">
+                <div style="padding: 14px 0; border-bottom: 1px solid rgba(25,22,16,0.15); font-size: 16px; font-weight: 500;">{{ s.label }}</div>
+                <div style="padding: 14px 0; border-bottom: 1px solid rgba(25,22,16,0.15); text-align: right; font-family: Archivo, sans-serif; font-weight: 800; font-size: 18px;">{{ s.value }}</div>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="margin-top: 26px; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px;">
+            <div style="background: #191610; color: #FBF7EE; border-radius: 16px; padding: 20px;">
+              <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; opacity: 0.6; font-weight: 700;">Today</div>
+              <div style="font-family: Archivo, sans-serif; font-weight: 900; font-size: 40px; margin-top: 4px;">{{ revToday }}</div>
+              <div style="font-size: 14px; opacity: 0.7;">{{ servedToday }} meals served</div>
+            </div>
+            <div style="border: 2px solid rgba(25,22,16,0.2); border-radius: 16px; padding: 20px;">
+              <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: rgba(25,22,16,0.5); font-weight: 700;">Yesterday</div>
+              <div style="font-family: Archivo, sans-serif; font-weight: 900; font-size: 40px; margin-top: 4px;">{{ revYesterday }}</div>
+              <div style="font-size: 14px; color: rgba(25,22,16,0.6);">{{ servedYesterday }} meals served</div>
+            </div>
+          </div>
+          <div style="margin-top: 16px; font-size: 16px; font-weight: 600; color: #8A4212;">{{ vsYesterday }}</div>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showCam }}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; z-index: 88; background: #08070A;">
+      <video ref="{{ videoRef }}" autoPlay="{{ true }}" playsInline="{{ true }}" muted="{{ true }}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;"></video>
+      <div style="position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); width: min(78vw, 460px); aspect-ratio: 1.6; border: 3px solid rgba(251,247,238,0.85); border-radius: 16px; box-shadow: 0 0 0 9999px rgba(8,7,10,0.5);"></div>
+      <div style="position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); width: min(74vw, 440px); height: 3px; background: #E2621B; box-shadow: 0 0 18px 3px rgba(226,98,27,0.75);"></div>
+      <div style="position: absolute; left: 0; right: 0; top: 0; padding: 18px 20px; display: flex; align-items: center; gap: 12px; background: linear-gradient(180deg, rgba(8,7,10,0.85), rgba(8,7,10,0));">
+        <div style="font-family: Archivo, sans-serif; font-weight: 800; font-size: 19px; color: #FBF7EE;">Scan the ID barcode</div>
+        <div style="flex: 1;"></div>
+        <button onClick="{{ stopCam }}" style="background: rgba(251,247,238,0.16); border: 1px solid rgba(251,247,238,0.4); color: #FBF7EE; font-weight: 700; font-size: 15px; padding: 11px 18px; border-radius: 999px; cursor: pointer;">Close</button>
+      </div>
+      <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 20px; display: flex; flex-direction: column; gap: 12px; background: linear-gradient(0deg, rgba(8,7,10,0.9), rgba(8,7,10,0));">
+        <div style="color: rgba(251,247,238,0.85); font-size: 15px; text-align: center; line-height: 1.4;">{{ camStatus }}</div>
+        <div style="display: flex; gap: 10px;">
+          <input value="{{ manualId }}" onChange="{{ setManual }}" onKeyDown="{{ onManualKey }}" placeholder="or type the ID" style="flex: 1; background: rgba(251,247,238,0.12); border: 1px solid rgba(251,247,238,0.3); border-radius: 12px; padding: 15px; font-family: 'JetBrains Mono', monospace; font-size: 17px; color: #FBF7EE;" />
+          <button onClick="{{ submitManual }}" style="background: #E2621B; border: none; color: #17140D; font-family: Archivo, sans-serif; font-weight: 800; font-size: 16px; padding: 15px 22px; border-radius: 12px; cursor: pointer;">Check</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showServe }}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; z-index: 90; background: #1D6B43; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; animation: mpPop 0.18s ease-out; padding: 40px; text-align: center;">
+      <div style="font-family: Archivo, sans-serif; font-weight: 900; font-size: clamp(64px, 19vw, 150px); line-height: 0.9; letter-spacing: -0.05em; color: #FBF7EE; animation: mpStamp 0.42s cubic-bezier(0.2,1.3,0.4,1) both;">SERVE</div>
+      <div style="font-family: Archivo, sans-serif; font-weight: 800; font-size: clamp(26px, 6vw, 46px); color: #FBF7EE;">{{ resultName }}</div>
+      <div style="font-size: 22px; color: rgba(251,247,238,0.82);">{{ resultSub }}</div>
+      <button onClick="{{ clearResult }}" style="margin-top: 26px; background: #FBF7EE; border: none; color: #14512F; font-family: Archivo, sans-serif; font-weight: 800; font-size: 22px; padding: 20px 46px; border-radius: 999px; cursor: pointer;">Next student</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showHold }}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; z-index: 90; background: #9E2E1B; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; animation: mpPop 0.18s ease-out; padding: 40px; text-align: center;">
+      <div style="font-family: Archivo, sans-serif; font-weight: 900; font-size: clamp(64px, 19vw, 150px); line-height: 0.9; letter-spacing: -0.05em; color: #FBF7EE; animation: mpStamp 0.42s cubic-bezier(0.2,1.3,0.4,1) both;">HOLD</div>
+      <div style="font-family: Archivo, sans-serif; font-weight: 800; font-size: clamp(26px, 6vw, 46px); color: #FBF7EE;">{{ resultName }}</div>
+      <div style="font-size: 22px; color: rgba(251,247,238,0.86);">{{ resultSub }}</div>
+      <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 26px;">
+        <sc-if value="{{ canRegister }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ registerFromHold }}" style="background: #FBF7EE; border: none; color: #7A2313; font-family: Archivo, sans-serif; font-weight: 800; font-size: 20px; padding: 19px 32px; border-radius: 999px; cursor: pointer;">Register now</button>
+        </sc-if>
+        <sc-if value="{{ canTopup }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ topupFromHold }}" style="background: #FBF7EE; border: none; color: #7A2313; font-family: Archivo, sans-serif; font-weight: 800; font-size: 20px; padding: 19px 32px; border-radius: 999px; cursor: pointer;">Top up days</button>
+        </sc-if>
+        <button onClick="{{ openOverride }}" style="background: rgba(251,247,238,0.14); border: 2px solid rgba(251,247,238,0.5); color: #FBF7EE; font-weight: 700; font-size: 19px; padding: 18px 30px; border-radius: 999px; cursor: pointer;">Serve anyway&hellip;</button>
+        <button onClick="{{ clearResult }}" style="background: none; border: 2px solid rgba(251,247,238,0.3); color: rgba(251,247,238,0.85); font-weight: 700; font-size: 19px; padding: 18px 30px; border-radius: 999px; cursor: pointer;">Next student</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showOverride }}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; z-index: 95; background: rgba(10,9,6,0.85); display: flex; align-items: center; justify-content: center; padding: 40px;">
+      <div style="background: var(--surface); border: 1px solid rgba(var(--fgc),0.16); border-radius: 22px; padding: 28px; width: 520px; max-width: 100%;">
+        <div style="font-family: Archivo, sans-serif; font-weight: 800; font-size: 24px;">Serve anyway</div>
+        <div style="color: rgba(var(--fgc),0.55); font-size: 15px; margin-top: 5px;">Logged as an override for {{ resultName }}. Say why.</div>
+        <textarea value="{{ note }}" onChange="{{ setNote }}" placeholder="e.g. paying tomorrow, cleared with kitchen" style="width: 100%; margin-top: 16px; min-height: 100px; background: var(--surface2); border: 1px solid rgba(var(--fgc),0.14); border-radius: 12px; padding: 14px; font-size: 16px; color: var(--fg); resize: vertical;"></textarea>
+        <div style="display: flex; gap: 10px; margin-top: 16px;">
+          <button onClick="{{ confirmOverride }}" style="flex: 1; background: #E2621B; border: none; color: #17140D; font-family: Archivo, sans-serif; font-weight: 800; font-size: 18px; padding: 17px; border-radius: 12px; cursor: pointer;">Log and serve</button>
+          <button onClick="{{ closeOverride }}" style="background: none; border: 1px solid rgba(var(--fgc),0.25); color: rgba(var(--fgc),0.7); font-weight: 700; font-size: 16px; padding: 17px 24px; border-radius: 12px; cursor: pointer;">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showTopup }}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; z-index: 95; background: rgba(10,9,6,0.85); display: flex; align-items: center; justify-content: center; padding: 40px;">
+      <div style="background: var(--surface); border: 1px solid rgba(var(--fgc),0.16); border-radius: 22px; padding: 28px; width: 560px; max-width: 100%;">
+        <div style="font-family: Archivo, sans-serif; font-weight: 800; font-size: 24px;">Top up {{ topupName }}</div>
+        <div style="color: rgba(var(--fgc),0.55); font-size: 15px; margin-top: 5px;">{{ topupSub }}</div>
+        <div style="display: flex; gap: 10px; margin-top: 18px;">
+          <sc-for list="{{ topupOptions }}" as="t" hint-placeholder-count="3">
+            <button onClick="{{ t.onPick }}" style="flex: 1; background: var(--surface2); border: 1px solid rgba(var(--fgc),0.14); color: var(--fg); padding: 18px; border-radius: 14px; cursor: pointer;" style-hover="border-color: #E2621B;">
+              <span style="font-family: Archivo, sans-serif; font-weight: 900; font-size: 28px; display: block; line-height: 1;">{{ t.days }}</span>
+              <span style="font-size: 13px; color: rgba(var(--fgc),0.55);">{{ t.price }}</span>
+            </button>
+          </sc-for>
+        </div>
+        <button onClick="{{ closeTopup }}" style="margin-top: 16px; width: 100%; background: none; border: 1px solid rgba(var(--fgc),0.25); color: rgba(var(--fgc),0.7); font-weight: 700; font-size: 16px; padding: 15px; border-radius: 12px; cursor: pointer;">Cancel</button>
+      </div>
+    </div>
+  </sc-if>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:840}}">
+const TODAY = '2026-07-30';
+const YEST = '2026-07-29';
+const PKGS = [{ d: 5, p: 75 }, { d: 10, p: 140 }, { d: 20, p: 260 }];
+const pula = (n) => 'P' + n.toFixed(2);
+const GREETINGS = [
+  { w: 'Molweni', t: 8, l: 4, s: 40, r: -8, d: 9 },
+  { w: 'Hello', t: 18, l: 80, s: 38, r: 7, d: 11 },
+  { w: 'Hola', t: 62, l: 3, s: 42, r: 5, d: 10 },
+  { w: 'Sawubona', t: 78, l: 68, s: 34, r: -5, d: 13 },
+  { w: 'Bonjour', t: 41, l: 86, s: 30, r: -10, d: 12 },
+  { w: 'Ni hao', t: 84, l: 22, s: 32, r: 6, d: 14 },
+  { w: 'Salaam', t: 5, l: 55, s: 28, r: 4, d: 10 },
+  { w: 'Ciao', t: 55, l: 14, s: 26, r: -6, d: 12 },
+  { w: 'Habari', t: 30, l: 26, s: 24, r: 8, d: 15 },
+  { w: 'Olá', t: 70, l: 45, s: 30, r: -4, d: 11 }
+];
+
+const TAB_ON = "background: #E2621B; border: none; color: #17140D; font-family: Archivo, sans-serif; font-weight: 800; font-size: 16px; padding: 14px 22px; border-radius: 12px; cursor: pointer; transition: transform 0.15s ease, background 0.18s ease, color 0.18s ease;";
+const TAB_OFF = "background: var(--surface); border: 1px solid rgba(var(--fgc),0.12); color: rgba(var(--fgc),0.6); font-family: Archivo, sans-serif; font-weight: 700; font-size: 16px; padding: 14px 22px; border-radius: 12px; cursor: pointer; transition: transform 0.15s ease, background 0.18s ease, color 0.18s ease;";
+const MODE_ON = "background: var(--fg); border: none; color: var(--bg); font-family: Archivo, sans-serif; font-weight: 800; font-size: 14px; padding: 9px 18px; border-radius: 9px; cursor: pointer; transition: background 0.18s ease, color 0.18s ease;";
+const MODE_OFF = "background: none; border: none; color: rgba(var(--fgc),0.5); font-family: Archivo, sans-serif; font-weight: 700; font-size: 14px; padding: 9px 18px; border-radius: 9px; cursor: pointer; transition: background 0.18s ease, color 0.18s ease;";
+const pill = (bg, fg) => "background: " + bg + "; color: " + fg + "; font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 999px; display: inline-block;";
+
+const BC_FORMATS = ['qr_code', 'code_128', 'code_39', 'code_93', 'codabar', 'ean_13', 'ean_8', 'itf', 'upc_a', 'upc_e', 'pdf417', 'data_matrix'];
+
+class Component extends DCLogic {
+  videoRef = React.createRef();
+  regVideoRef = React.createRef();
+  fileRef = React.createRef();
+  state = {
+    mode: 'counter', tab: 'scan', dash: 'students', theme: 'dark', greetings: true,
+    cam: null, camStatus: '', shot: null, camBlocked: false, reading: false,
+    splash: true, splashOut: false,
+    offline: true, result: null, query: '', manualId: '',
+    form: { name: '', id: '', pkg: 10, custom: '' }, captured: false, toast: '',
+    showOverride: false, note: '', topupId: null, editMenu: false,
+    newToday: 3, renewToday: 8,
+    students: [
+      { id: '20240118', name: 'Lesego Mokgadi', paid: 20, used: 12, last: YEST },
+      { id: '20240513', name: 'Tumelo Seretse', paid: 10, used: 9, last: YEST },
+      { id: '20231007', name: 'Naledi Phiri', paid: 10, used: 10, last: '2026-07-27' },
+      { id: '20240902', name: 'Kagiso Ramotswe', paid: 5, used: 2, last: TODAY },
+      { id: '20250331', name: 'Boitumelo Kgosi', paid: 20, used: 19, last: YEST },
+      { id: '20220844', name: 'Thato Modise', paid: 5, used: 5, last: '2026-07-26' },
+      { id: '20230501', name: 'Amogelang Dube', paid: 10, used: 6, last: YEST },
+      { id: '20251120', name: 'Mpho Tlhage', paid: 20, used: 8, last: TODAY }
+    ],
+    log: [
+      { id: '20240902', name: 'Kagiso Ramotswe', day: TODAY, time: '12:04', flag: false },
+      { id: '20251120', name: 'Mpho Tlhage', day: TODAY, time: '12:11', flag: false },
+      { id: '20240118', name: 'Lesego Mokgadi', day: YEST, time: '12:02', flag: false },
+      { id: '20250331', name: 'Boitumelo Kgosi', day: YEST, time: '12:19', flag: false },
+      { id: '20230501', name: 'Amogelang Dube', day: YEST, time: '12:31', flag: true },
+      { id: '20240513', name: 'Tumelo Seretse', day: YEST, time: '13:02', flag: false }
+    ],
+    sales: { [TODAY]: 400, [YEST]: 555 },
+    menu: [
+      { day: 'Monday', title: 'Seswaa & phaletshe', side: 'Morogo, chakalaka, water' },
+      { day: 'Tuesday', title: 'Chicken stew & rice', side: 'Coleslaw, one banana' },
+      { day: 'Wednesday', title: 'Samp & beans', side: 'Beef gravy, spinach' },
+      { day: 'Thursday', title: 'Grilled fish & pap', side: 'Butternut, juice' },
+      { day: 'Friday', title: 'Dikgobe & vegetables', side: 'Sorghum, fresh fruit' }
+    ],
+    recent: []
+  };
+
+  syncTheme() { document.documentElement.setAttribute('data-theme', this.state.theme); }
+  componentDidMount() {
+    this.syncTheme();
+    this.introT = setTimeout(this.skipSplash, 4600);
+  }
+
+  skipSplash = () => {
+    clearTimeout(this.introT);
+    if (this.state.splashOut) return;
+    this.setState({ splashOut: true });
+    setTimeout(() => this.setState({ splash: false, splashOut: false }), 520);
+  };
+
+  replayIntro = () => { clearTimeout(this.introT); this.setState({ splash: true, splashOut: false }); this.introT = setTimeout(this.skipSplash, 4600); };
+  componentDidUpdate() { this.syncTheme(); }
+
+  framed() { try { return window.self !== window.top; } catch (e) { return true; } }
+
+  vid() { return this.state.cam === 'scan' ? this.videoRef.current : this.regVideoRef.current; }
+
+  startCam = async (mode) => {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      this.setState({ camStatus: 'This browser has no camera access. Type the ID instead.' });
+      return;
+    }
+    this.setState({ cam: mode, camStatus: 'Asking for camera permission…', shot: null });
+    await new Promise(r => setTimeout(r, 80));
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false });
+      this.stream = stream;
+      const v = this.vid();
+      if (v) { v.srcObject = stream; v.muted = true; try { await v.play(); } catch (e) {} }
+      this.setState({ camStatus: mode === 'scan' ? 'Hold the barcode inside the frame' : 'Fill the frame with the ID card, then capture' });
+      this.startDetect(mode);
+    } catch (e) {
+      let msg, blocked = false;
+      if (e && e.name === 'NotAllowedError' && this.framed()) {
+        msg = 'The preview window will not pass the camera through. Open MealPass in its own tab, then allow the camera.';
+        blocked = true;
+      } else if (e && e.name === 'NotAllowedError') {
+        let st = '';
+        try { st = (await navigator.permissions.query({ name: 'camera' })).state; } catch (e2) {}
+        msg = st === 'denied'
+          ? 'The camera is blocked for this site. Tap the padlock in the address bar, set Camera to Allow, then reload.'
+          : 'Camera permission was dismissed. Tap Open camera again and choose Allow.';
+      } else if (e && (e.name === 'NotFoundError' || e.name === 'OverconstrainedError')) {
+        msg = 'No camera found on this device. Type the ID instead.';
+      } else if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost') {
+        msg = 'Cameras only work on https. Open the https link, then allow the camera.';
+      } else {
+        msg = 'Camera not available (' + ((e && e.name) || 'error') + '). Type the ID instead.';
+      }
+      this.setState({ camStatus: msg, camBlocked: blocked, cam: null });
+    }
+  };
+
+  startDetect = async (mode) => {
+    if (!('BarcodeDetector' in window)) {
+      this.setState({ camStatus: mode === 'scan' ? 'This phone cannot auto-read barcodes — type the ID below.' : 'Capture the card, then type the name and ID.' });
+      return;
+    }
+    let det;
+    try {
+      const supported = await window.BarcodeDetector.getSupportedFormats();
+      det = new window.BarcodeDetector({ formats: BC_FORMATS.filter(x => supported.includes(x)) });
+    } catch (e) { return; }
+    clearInterval(this.timer);
+    this.timer = setInterval(async () => {
+      const v = this.vid();
+      if (!v || v.readyState < 2) return;
+      let codes = [];
+      try { codes = await det.detect(v); } catch (e) { return; }
+      if (!codes.length) return;
+      const val = String(codes[0].rawValue || '').trim();
+      if (!val) return;
+      if (mode === 'scan') { this.stopCam(); this.scan(val); }
+      else this.setState(s => ({ form: { ...s.form, id: val }, camStatus: 'Barcode read: ' + val }));
+    }, 350);
+  };
+
+  readCard = async (dataUrl) => {
+    this.setState({ reading: true, camStatus: 'Reading the card…' });
+    let id = '', name = '';
+    try {
+      if ('BarcodeDetector' in window) {
+        const supported = await window.BarcodeDetector.getSupportedFormats();
+        const det = new window.BarcodeDetector({ formats: BC_FORMATS.filter(x => supported.includes(x)) });
+        const blob = await (await fetch(dataUrl)).blob();
+        const bmp = await createImageBitmap(blob);
+        const codes = await det.detect(bmp);
+        if (codes.length) id = String(codes[0].rawValue || '').trim();
+      }
+    } catch (e) {}
+    try {
+      const out = await window.claude.complete({
+        max_tokens: 200,
+        messages: [{ role: 'user', content: [
+          { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: dataUrl.split(',')[1] } },
+          { type: 'text', text: 'Photo of a student ID card. Reply with ONLY compact JSON: {"name":"<student full name, Title Case>","id":"<student ID or registration number, digits/letters only>"}. Empty string for anything unreadable. No other text.' }
+        ] }]
+      });
+      const m = String(out).match(/\{[\s\S]*\}/);
+      if (m) {
+        const j = JSON.parse(m[0]);
+        if (j.name) name = String(j.name).trim();
+        if (j.id && !id) id = String(j.id).replace(/\s+/g, '');
+      }
+    } catch (e) {}
+    this.setState(s => ({
+      reading: false,
+      form: { ...s.form, name: name || s.form.name, id: id || s.form.id },
+      camStatus: name || id
+        ? 'Read from the card: ' + [name, id].filter(Boolean).join(' · ') + '. Check it, pick a package, save.'
+        : 'Could not read that photo. Type the name and ID by hand.'
+    }));
+  };
+
+  onFile = async (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    this.setState({ camStatus: 'Opening the photo…' });
+    const url = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(file); });
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; }).catch(() => null);
+    if (!img) { this.setState({ camStatus: 'That file is not a photo.' }); return; }
+    const scale = Math.min(1, 1400 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    await this.readCard(c.toDataURL('image/jpeg', 0.86));
+  };
+
+  stopCam = () => {
+    clearInterval(this.timer);
+    if (this.stream) { this.stream.getTracks().forEach(t => t.stop()); this.stream = null; }
+    this.setState({ cam: null });
+  };
+
+  captureFrame = () => {
+    const v = this.regVideoRef.current;
+    if (!v || v.readyState < 2) { this.setState({ camStatus: 'Camera still warming up — try again.' }); return; }
+    const c = document.createElement('canvas');
+    c.width = v.videoWidth; c.height = v.videoHeight;
+    c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+    const url = c.toDataURL('image/jpeg', 0.86);
+    clearInterval(this.timer);
+    if (this.stream) { this.stream.getTracks().forEach(t => t.stop()); this.stream = null; }
+    this.setState({ cam: null });
+    this.readCard(url);
+  };
+
+  componentWillUnmount() { clearTimeout(this.introT); clearInterval(this.timer); if (this.stream) this.stream.getTracks().forEach(t => t.stop()); }
+
+  now() { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  mealTime(id) { const e = this.state.log.find(l => l.id === id && l.day === TODAY); return e ? e.time : '--:--'; }
+
+  scan = (raw) => {
+    const id = String(raw || '').trim();
+    if (!id) return;
+    const s = this.state.students.find(x => x.id === id);
+    this.setState({ manualId: '' });
+    if (!s) { this.setState({ result: { code: 'unknown', id, name: 'Card not on the list', sub: 'ID ' + id + ' has no subscription' } }); return; }
+    if (s.last === TODAY) { this.setState({ result: { code: 'dup', id: s.id, name: s.name, sub: 'Already served today at ' + this.mealTime(s.id) } }); return; }
+    if (s.paid - s.used <= 0) { this.setState({ result: { code: 'empty', id: s.id, name: s.name, sub: 'All ' + s.paid + ' paid days are used up' } }); return; }
+    this.serve(s.id, false);
+  };
+
+  serve = (id, flag) => {
+    const t = this.now();
+    this.setState(st => {
+      const students = st.students.map(s => s.id === id ? { ...s, used: flag ? s.used : s.used + 1, last: TODAY } : s);
+      const s = students.find(x => x.id === id);
+      return {
+        students,
+        log: [{ id, name: s.name, day: TODAY, time: t, flag: !!flag }, ...st.log],
+        recent: [{ name: s.name, ok: true, time: t }, ...st.recent].slice(0, 3),
+        result: { code: 'ok', id, name: s.name, sub: flag ? 'Served on override — note saved' : Math.max(0, s.paid - s.used) + ' days left after today' },
+        showOverride: false, note: ''
+      };
+    });
+  };
+
+  addDays = (id, days, amount) => {
+    this.setState(st => ({
+      students: st.students.map(s => s.id === id ? { ...s, paid: s.paid + days } : s),
+      sales: { ...st.sales, [TODAY]: st.sales[TODAY] + amount },
+      renewToday: st.renewToday + 1,
+      topupId: null, result: null, toast: days + ' days added'
+    }));
+  };
+
+  renderVals() {
+    const st = this.state, r = st.result, f = st.form;
+    const servedOn = (d) => st.log.filter(l => l.day === d).length;
+    const servedToday = servedOn(TODAY), servedYest = servedOn(YEST);
+    const revToday = st.sales[TODAY], revYest = st.sales[YEST];
+    const diff = servedToday - servedYest;
+    const days = f.pkg === 'custom' ? (parseInt(f.custom, 10) || 0) : f.pkg;
+    const pkgObj = PKGS.find(p => p.d === f.pkg);
+    const total = pkgObj ? pkgObj.p : days * 15;
+    const q = st.query.trim().toLowerCase();
+    const filtered = st.students.filter(s => !q || s.name.toLowerCase().includes(q) || s.id.includes(q));
+    const logDays = [...new Set(st.log.map(l => l.day))].map(d => ({
+      label: d === TODAY ? 'Today, 30 July 2026' : d === YEST ? 'Yesterday, 29 July 2026' : d,
+      count: servedOn(d),
+      entries: st.log.filter(l => l.day === d).map(l => ({ name: l.name, time: l.time, flagged: l.flag }))
+    }));
+    const topup = st.students.find(s => s.id === st.topupId);
+    const active = st.students.filter(s => s.paid - s.used > 0).length;
+    const usedUp = st.students.length - active;
+    const daysOwed = st.students.reduce((a, s) => a + Math.max(0, s.paid - s.used), 0);
+    const mkTopup = (id) => PKGS.map(p => ({ days: p.d + ' days', price: pula(p.p), onPick: () => this.addDays(id, p.d, p.p) }));
+
+    return {
+      todayLabel: '30 July 2026',
+      isCounter: st.mode === 'counter', isDash: st.mode === 'dashboard',
+      counterTabStyle: st.mode === 'counter' ? MODE_ON : MODE_OFF,
+      dashTabStyle: st.mode === 'dashboard' ? MODE_ON : MODE_OFF,
+      goCounter: () => this.setState({ mode: 'counter' }),
+      goDash: () => this.setState({ mode: 'dashboard', dash: 'students', result: null }),
+      splash: st.splash,
+      splashStyle: 'position: fixed; inset: 0; z-index: 120; background: #08070A; overflow: hidden; cursor: pointer;'
+        + (st.splashOut ? ' animation: mpWipe 0.5s ease-in forwards; pointer-events: none;' : ''),
+      splashLetters: 'ITSHOLELE'.split('').map((ch, i) => ({
+        ch,
+        style: 'font-family: Archivo, sans-serif; font-weight: 900; font-size: clamp(38px, 10.5vw, 104px); line-height: 1; letter-spacing: -0.03em; color: #FBF7EE; display: inline-block; animation: mpRise 0.6s cubic-bezier(0.2,0.9,0.2,1) ' + (0.16 + i * 0.085) + 's both;'
+      })),
+      skipSplash: this.skipSplash,
+      replayIntro: this.replayIntro,
+      themeLabel: st.theme === 'dark' ? 'Light mode' : 'Dark mode',
+      toggleTheme: () => this.setState({ theme: st.theme === 'dark' ? 'light' : 'dark' }),
+      offline: st.offline, onlineNow: !st.offline, pendingCount: servedToday,
+      toggleOffline: () => this.setState({ offline: !st.offline }),
+
+      onScan: st.tab === 'scan', onRegister: st.tab === 'register', onMenu: st.tab === 'menu',
+      scanTabStyle: st.tab === 'scan' ? TAB_ON : TAB_OFF,
+      regTabStyle: st.tab === 'register' ? TAB_ON : TAB_OFF,
+      menuTabStyle: st.tab === 'menu' ? TAB_ON : TAB_OFF,
+      tabScan: () => this.setState({ tab: 'scan' }),
+      tabReg: () => this.setState({ tab: 'register', toast: '' }),
+      tabMenu: () => this.setState({ tab: 'menu' }),
+      openCamera: () => this.startCam('scan'),
+      showCam: st.cam === 'scan', regCamOn: st.cam === 'reg',
+      videoRef: this.videoRef, regVideoRef: this.regVideoRef,
+      camStatus: st.camStatus, hasCamStatus: !!st.camStatus,
+      camBlocked: st.camBlocked,
+      openStandalone: () => { const w = window.open(window.location.href, '_blank'); if (!w) this.setState({ camStatus: 'Pop-up blocked — copy this page link into a new tab, then allow the camera.' }); },
+      stopCam: this.stopCam,
+      hasShot: !!st.shot, shotSrc: st.shot,
+      fileRef: this.fileRef, onFile: this.onFile,
+      pickFile: () => { if (this.fileRef.current) this.fileRef.current.click(); },
+      uploadLabel: st.reading ? 'Reading the card…' : 'Upload a photo of the ID',
+      regScrim: st.cam === 'reg' || st.shot ? '0.12' : '0.42',
+      submitManual: () => this.scan(st.manualId),
+
+      greetingsOn: st.greetings,
+      greetingsLabel: st.greetings ? 'Greetings on' : 'Greetings off',
+      toggleGreetings: () => this.setState({ greetings: !st.greetings }),
+      greetings: GREETINGS.map((g, i) => ({
+        word: g.w,
+        style: 'position: absolute; top: ' + g.t + '%; left: ' + g.l + '%; font-family: Archivo, sans-serif; font-weight: 900; font-size: ' + g.s + 'px; letter-spacing: -0.03em; white-space: nowrap; color: rgba(var(--fgc),0.13); --rot: ' + g.r + 'deg; animation: mpDrift ' + g.d + 's ease-in-out ' + (i * -1.4) + 's infinite; transform: rotate(' + g.r + 'deg);'
+      })),
+
+      manualId: st.manualId,
+      setManual: (e) => this.setState({ manualId: e.target.value }),
+      onManualKey: (e) => { if (e.key === 'Enter') this.scan(st.manualId); },
+      demoCards: [
+        { id: '20240118', hint: 'active', onTap: () => this.scan('20240118') },
+        { id: '20240513', hint: 'expiring', onTap: () => this.scan('20240513') },
+        { id: '20231007', hint: 'used up', onTap: () => this.scan('20231007') },
+        { id: '20240902', hint: 'ate already', onTap: () => this.scan('20240902') },
+        { id: '20220844', hint: 'used up', onTap: () => this.scan('20220844') },
+        { id: '20259999', hint: 'unknown', onTap: () => this.scan('20259999') }
+      ],
+      recent: st.recent.map(x => ({ name: x.name, time: x.time, dotStyle: 'width: 9px; height: 9px; border-radius: 50%; display: inline-block; background: ' + (x.ok ? '#46B36F' : '#C4472C') + ';' })),
+      noRecent: st.recent.length === 0,
+      servedToday, servedYesterday: servedYest,
+      newToday: st.newToday, renewToday: st.renewToday,
+      vsYesterday: diff === 0 ? 'Same as yesterday' : diff > 0 ? '+' + diff + ' more meals than yesterday' : diff + ' fewer meals than yesterday',
+
+      captured: st.captured && !st.shot,
+      captureLabel: st.cam === 'reg' ? 'Capture ID card' : st.shot ? 'Retake photo' : 'Open camera',
+      capture: () => { if (st.cam === 'reg') this.captureFrame(); else this.startCam('reg'); },
+      formName: f.name, formId: f.id,
+      setName: (e) => this.setState({ form: { ...f, name: e.target.value } }),
+      setId: (e) => this.setState({ form: { ...f, id: e.target.value } }),
+      packages: PKGS.map(p => ({
+        days: p.d + ' days', price: pula(p.p),
+        style: 'background: ' + (f.pkg === p.d ? '#E2621B' : 'var(--surface2)') + '; border: 1px solid ' + (f.pkg === p.d ? '#E2621B' : 'rgba(var(--fgc),0.14)') + '; color: ' + (f.pkg === p.d ? 'var(--bg)' : 'var(--fg)') + '; padding: 15px 22px; border-radius: 14px; cursor: pointer; text-align: left;',
+        onPick: () => this.setState({ form: { ...f, pkg: p.d } })
+      })).concat([{
+        days: 'Custom', price: 'P15.00 / day',
+        style: 'background: ' + (f.pkg === 'custom' ? '#E2621B' : 'var(--surface2)') + '; border: 1px solid ' + (f.pkg === 'custom' ? '#E2621B' : 'rgba(var(--fgc),0.14)') + '; color: ' + (f.pkg === 'custom' ? 'var(--bg)' : 'var(--fg)') + '; padding: 15px 22px; border-radius: 14px; cursor: pointer; text-align: left;',
+        onPick: () => this.setState({ form: { ...f, pkg: 'custom' } })
+      }]),
+      customPicked: f.pkg === 'custom', customDays: f.custom,
+      setCustom: (e) => this.setState({ form: { ...f, custom: e.target.value } }),
+      formTotal: pula(total),
+      formSummary: days > 0 ? days + ' meal days' + (f.name ? ' for ' + f.name : '') + '. One meal per day.' : 'Pick a package to see the price.',
+      hasToast: !!st.toast, toast: st.toast,
+      saveStudent: () => {
+        if (!f.name.trim() || !f.id.trim() || days <= 0) { this.setState({ toast: 'Need a name, an ID and a package.' }); return; }
+        this.setState(s2 => ({
+          students: [{ id: f.id.trim(), name: f.name.trim(), paid: days, used: 0, last: null }, ...s2.students],
+          sales: { ...s2.sales, [TODAY]: s2.sales[TODAY] + total },
+          newToday: s2.newToday + 1,
+          form: { name: '', id: '', pkg: 10, custom: '' }, captured: false, shot: null, camStatus: '',
+          toast: f.name.trim() + ' saved — ' + days + ' days, ' + pula(total) + ' collected.'
+        }));
+      },
+
+      editMenu: st.editMenu, editLabel: st.editMenu ? 'Done editing' : 'Edit menu',
+      toggleEdit: () => this.setState({ editMenu: !st.editMenu }),
+      menuRows: st.menu.map((m, i) => ({
+        day: m.day, title: m.title, side: m.side, editing: st.editMenu, reading: !st.editMenu,
+        onTitle: (e) => { const v = e.target.value; this.setState(s2 => ({ menu: s2.menu.map((x, j) => j === i ? { ...x, title: v } : x) })); },
+        onSide: (e) => { const v = e.target.value; this.setState(s2 => ({ menu: s2.menu.map((x, j) => j === i ? { ...x, side: v } : x) })); }
+      })),
+
+      onStudents: st.dash === 'students', onLog: st.dash === 'log', onStatement: st.dash === 'statement',
+      dsTabStyle: st.dash === 'students' ? TAB_ON : TAB_OFF,
+      dlTabStyle: st.dash === 'log' ? TAB_ON : TAB_OFF,
+      dstTabStyle: st.dash === 'statement' ? TAB_ON : TAB_OFF,
+      dashStudentsTab: () => this.setState({ dash: 'students' }),
+      dashLogTab: () => this.setState({ dash: 'log' }),
+      dashStatementTab: () => this.setState({ dash: 'statement' }),
+      stats: [
+        { label: 'Subscribers', value: String(st.students.length), sub: active + ' with days left' },
+        { label: 'Meals today', value: String(servedToday), sub: 'one per student' },
+        { label: 'Collected today', value: pula(revToday), sub: st.newToday + ' new, ' + st.renewToday + ' renewals' },
+        { label: 'Days owed out', value: String(daysOwed), sub: usedUp + ' students used up' }
+      ],
+      query: st.query, setQuery: (e) => this.setState({ query: e.target.value }),
+      resultCount: filtered.length + ' of ' + st.students.length,
+      rows: filtered.map(s => {
+        const left = s.paid - s.used;
+        return {
+          name: s.name, id: s.id, left: String(left),
+          status: left <= 0 ? 'Used up' : left <= 2 ? 'Low — ' + left + ' left' : 'Active',
+          pillStyle: left <= 0 ? pill('rgba(158,46,27,0.22)', 'var(--bad)') : left <= 2 ? pill('rgba(226,98,27,0.18)', 'var(--accent2)') : pill('rgba(46,125,79,0.2)', 'var(--good)'),
+          onTopup: () => this.setState({ topupId: s.id, toast: '' })
+        };
+      }),
+      logDays,
+      statementRows: [
+        { label: 'Meals served today', value: String(servedToday) },
+        { label: 'New subscriptions', value: st.newToday + ' × ' + pula(140) },
+        { label: 'Renewals / top-ups', value: String(st.renewToday) },
+        { label: 'Cash collected', value: pula(revToday) },
+        { label: 'Overrides logged', value: String(st.log.filter(l => l.day === TODAY && l.flag).length) }
+      ],
+      revToday: pula(revToday), revYesterday: pula(revYest),
+      printIt: () => window.print(),
+
+      showServe: !!r && r.code === 'ok', showHold: !!r && r.code !== 'ok',
+      resultName: r ? r.name : '', resultSub: r ? r.sub : '',
+      canRegister: !!r && r.code === 'unknown',
+      canTopup: !!r && (r.code === 'empty'),
+      clearResult: () => this.setState({ result: null }),
+      registerFromHold: () => this.setState({ mode: 'counter', tab: 'register', result: null, captured: false, form: { name: '', id: r ? r.id : '', pkg: 10, custom: '' } }),
+      topupFromHold: () => this.setState({ topupId: r ? r.id : null }),
+      openOverride: () => this.setState({ showOverride: true }),
+      closeOverride: () => this.setState({ showOverride: false, note: '' }),
+      showOverride: st.showOverride,
+      note: st.note, setNote: (e) => this.setState({ note: e.target.value }),
+      confirmOverride: () => {
+        if (!r) return;
+        if (r.code === 'unknown') { this.setState({ showOverride: false, note: '', result: null, tab: 'register', form: { name: '', id: r.id, pkg: 10, custom: '' } }); return; }
+        this.serve(r.id, true);
+      },
+
+      showTopup: !!topup,
+      topupName: topup ? topup.name : '',
+      topupSub: topup ? topup.id + ' · ' + Math.max(0, topup.paid - topup.used) + ' days left now' : '',
+      topupOptions: topup ? mkTopup(topup.id) : [],
+      closeTopup: () => this.setState({ topupId: null })
+    };
+  }
+}
+
+</script>
+</body>
+</html>
